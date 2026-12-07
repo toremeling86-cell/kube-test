@@ -1935,50 +1935,58 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   window.addEventListener('scroll', syncAtmosphere, { passive: true });
   syncAtmosphere();
 
-  // Tactile Web Audio synthesizer (OFF until visitor turns it on)
-  var soundOn = false, audioCtx = null, noiseBuf = null;
+  // Sound, OFF until turned on. CLIPS: the cut points (ms) in site/kubelyd-*.wav from src/engine/lyd/klipp.ts: 0, then the smack and end of each clip.
+  var CLIPS = [0, 95.397, 248.163, 315.034, 472.925, 531.791, 690.998, 777.823, 937.370, 1032.948, 1190.499, 1283.492, 1422.585,
+    1473.175, 1612.222, 1704.150, 1854.626, 1952.313, 2105.692, 2175.215, 2329.410, 2429.342, 2588.798, 2662.494, 2814.626];
+  var LAND = Math.PI / 180, CLIP_GAIN = 0.43;
+  var soundOn = false, audioCtx = null, clipBuf = null, clipBusy = false, clipLast = [];
   var soundBtn = document.getElementById('sound-toggle');
   function ensureAudio() {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     if (!audioCtx) audioCtx = new AC();
     if (audioCtx.state === 'suspended') audioCtx.resume();
-    if (!noiseBuf) {
-      var len = Math.floor(audioCtx.sampleRate * 0.04);
-      noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-      var ch = noiseBuf.getChannelData(0);
-      for (var i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
-    }
     return audioCtx;
   }
-  function playClick() {
-    if (!soundOn) return;
+  function loadClips() {
+    var ctx = ensureAudio(); if (!ctx) return;
+    if (clipBuf) { turnSound(0); return; }
+    if (clipBusy) return;
+    clipBusy = true;
+    fetch('site/kubelyd-d6bbce33.wav').then(function (r) {
+      if (!r.ok) throw 0;
+      return r.arrayBuffer();
+    }).then(function (data) {
+      return new Promise(function (ok, no) {
+        var p = ctx.decodeAudioData(data, ok, no);
+        if (p && p.catch) p.catch(no);
+      });
+    }).then(function (buf) { clipBuf = buf; clipBusy = false; turnSound(0); }, function () { clipBusy = false; });
+  }
+  // The smack is heard when the layer lands, in wait seconds; with less time than the clip has before the smack, the clip starts inside that part.
+  function turnSound(wait) {
+    if (!soundOn || !clipBuf) return;
     try {
-      var ctx = ensureAudio(); if (!ctx) return;
-      var t = ctx.currentTime;
-      var osc = ctx.createOscillator(), gain = ctx.createGain(), filt = ctx.createBiquadFilter();
-      filt.type = 'lowpass';
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(440, t);
-      osc.frequency.exponentialRampToValueAtTime(158, t + 0.052);
-      filt.frequency.setValueAtTime(1550, t);
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(0.11, t + 0.005);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.088);
-      osc.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
-      osc.start(t); osc.stop(t + 0.095);
-
-      if (noiseBuf) {
-        var ns = ctx.createBufferSource(), nf = ctx.createBiquadFilter(), ng = ctx.createGain();
-        ns.buffer = noiseBuf; nf.type = 'bandpass';
-        nf.frequency.setValueAtTime(1850, t);
-        nf.Q.setValueAtTime(2.2, t);
-        ng.gain.setValueAtTime(0.06, t);
-        ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.028);
-        ns.connect(nf); nf.connect(ng); ng.connect(ctx.destination);
-        ns.start(t); ns.stop(t + 0.032);
-      }
+      var ctx = ensureAudio(), i, n = (CLIPS.length - 1) / 2;
+      do { i = Math.floor(Math.random() * n); } while (clipLast.indexOf(i) >= 0);
+      clipLast.push(i); if (clipLast.length > 4) clipLast.shift();
+      var rate = 0.97 + Math.random() * 0.06, vol = CLIP_GAIN * (0.85 + Math.random() * 0.3);
+      var lat = Math.min(0.06, Math.max(0, ctx.outputLatency > 0 ? ctx.outputLatency : ctx.baseLatency || 0));
+      var now = ctx.currentTime, begin = now + Math.max(0, wait - lat) - (CLIPS[2 * i + 1] - CLIPS[2 * i]) / 1000 / rate, skip = Math.max(0, now - begin);
+      var when = now + (skip ? 0 : begin - now), off = CLIPS[2 * i] / 1000 + skip * rate;
+      var src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = clipBuf; src.playbackRate.value = rate;
+      g.gain.setValueAtTime(skip ? 0 : vol, when); if (skip) g.gain.linearRampToValueAtTime(vol, when + 0.003);
+      src.connect(g); g.connect(ctx.destination);
+      src.onended = function () { src.disconnect(); g.disconnect(); };
+      src.start(when, off, CLIPS[2 * i + 2] / 1000 - off);
     } catch (e) { /* ignore audio errors */ }
+  }
+  // Layers glide with d left = e^(-t / 0.055 s); a tween eases over its time. Lands within 1 degree.
+  function aimSound(c, target, angle, tween) {
+    var d = Math.abs(target - angle) / LAND;
+    if (!soundOn || !Math.round(target / (Math.PI / 2))) return;
+    turnSound(c.reduced || d <= 1 ? 0 : tween ? Math.max(0, tween.left - (tween.linear ? 1 / d : Math.cbrt(1 / (4 * d))) * tween.ms) / 1000 : 0.055 * Math.log(d));
   }
   function playSolved() {
     if (!soundOn) return;
@@ -2004,7 +2012,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
       b.setAttribute('aria-pressed', String(soundOn));
       b.querySelector('use').setAttribute('href', soundOn ? '#i-sound-on' : '#i-sound-off');
     });
-    if (soundOn) playClick();
+    if (soundOn) loadClips();
   }
   soundBtns.forEach(function (b) {
     b.addEventListener('click', toggleSound);
@@ -2094,7 +2102,6 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
       appHome.classList.add('touched');
       c.setState('');
       heroStatus.textContent = 'Drag any layer to turn it.';
-      playClick();
     });
   });
 
@@ -2107,7 +2114,6 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
     c.setState(mixes[mixIdx]);
     appHome.classList.add('touched');
     heroStatus.textContent = c.left() + ' moves from solved';
-    playClick();
   }
   document.getElementById('hero-mix').addEventListener('click', function () { withHeroCube(scrambleHero); });
   heroBox.addEventListener('keydown', function (e) {
@@ -2280,11 +2286,11 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
       fill: 0.90,
       mood: { rise: 0.55, blue: 0.45 },
       keepView: true,
+      onAim: function (c, target, angle, tween) { if (!heroIntroRunning) aimSound(c, target, angle, tween); },
       onChange: function (c) {
         if (heroIntroRunning) return;
         appHome.classList.add('touched');
         startHeroTimer();
-        playClick();
         if (c.left() === 0) {
           triggerHeroCelebration(c);
         } else {
@@ -2374,8 +2380,10 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
           look: 'matte',
           fill: 0.90,
           mood: { night: 0.55, blue: 0.45 },
-          keepView: true
+          keepView: true,
+          onAim: aimSound
         });
+        if (hook) hook.hof = hofCube;
       } else {
         hofCube.setState(hofAlg);
       }
@@ -2413,7 +2421,6 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
         hofCube.play(mv, mv.half ? 215 : 165, function () {
           if (runId !== hofRunId) return;
           doneCount++;
-          playClick();
           hofProgEl.style.width = ((doneCount / total) * 100).toFixed(1) + '%';
           setTimeout(stepReplay, 28);
         });
@@ -2434,9 +2441,9 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
       fill: 0.90,
       mood: { night: 0.55, blue: 0.45 },
       keepView: true,
+      onAim: aimSound,
       onChange: function (c) {
         if (finHint) finHint.classList.add('gone');
-        playClick();
         if (c.left() === 0) { playSolved(); c.celebrate(); }
       }
     });

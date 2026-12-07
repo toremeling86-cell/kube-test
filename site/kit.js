@@ -91,7 +91,7 @@
     if (kit.hold) this.story.swayHold = true;
     this.turn = o.turn || 0; this.look = o.look || 'matte'; this.lookSpin = null; this.lookSweep = 0; this.yawBias = 0; this.pitchBias = 0; this.cele = null; this.celeDone = null; this.auto = null; this.tw = null; this.raf = 0; this.last = 0; this.on = true; this.live = false; this.taking = false;
     this.drawn = null; this.lay = null; this.beat = o.beat || 'hero'; this.p = 0; this.quiet = false; this.gripKey = '';
-    this.onChange = o.onChange || null; this.onFrame = o.onFrame || null; this.layFn = o.lay || null;
+    this.onChange = o.onChange || null; this.onAim = o.onAim || null; this.onFrame = o.onFrame || null; this.layFn = o.lay || null;
     var apply = this.story.applyTwist;
     this.story.applyTwist = function (mv) {
       apply.call(this, mv);
@@ -99,6 +99,11 @@
       if (isSolved(this.free.cols, self.md)) this.free.history.length = 0;
       if (self.onChange && !self.quiet) self.onChange(self, mv);
     };
+    // onAim(cube, target, angle[, { left, ms, linear }]): a layer is aimed (finger lifted, key, move played).
+    var tEnd = this.story.twistEnd, tKey = this.story.turnKey;
+    function aim(st, on) { var w = st.tw; if (on && w && w.target && self.onAim) self.onAim(self, w.target, w.angle); }
+    this.story.twistEnd = function (t) { var on = this.tw && this.tw.on; tEnd.call(this, t); aim(this, on); };
+    this.story.turnKey = function (f, p) { var ok = tKey.call(this, f, p); aim(this, ok); return ok; };
     this._frame = function (now) { self.frame(now); };
     if (o.alg !== undefined) this.setState(o.alg);
   }
@@ -187,7 +192,7 @@
   /** Plays one move by itself over ms (eased), as Help's own hand. done() when it has landed. */
   Cube.prototype.play = function (mv, ms, done, linear) {
     if (this.story.tw || this.auto || this.cele !== null) return false;
-    if (this.reduced || !(ms > 0)) { this.story.applyTwist(K.moveOf(mv.axis, mv.layers, mv.turns, this.md)); this.tickSoon(); if (done) done(this); return true; }
+    if (this.reduced || !(ms > 0)) { if (this.onAim) this.onAim(this, mv.turns * PI / 2, 0); this.story.applyTwist(K.moveOf(mv.axis, mv.layers, mv.turns, this.md)); this.tickSoon(); if (done) done(this); return true; }
     this.story.tw = { hit: null, axis: mv.axis, sign: 1, layers: mv.layers.slice(), angle: 0, target: null, on: true, samples: [] };
     this.auto = { mv: mv, t0: 0, ms: ms, done: done, linear: !!linear };
     this.tickSoon(); return true;
@@ -195,8 +200,9 @@
   Cube.prototype.autoStep = function (now) {
     var a = this.auto, tw = this.story.tw; if (!a) return;
     if (!tw) { this.auto = null; return; }
-    if (!a.t0) a.t0 = now;
-    var k = clamp01((now - a.t0) / a.ms), goal = a.mv.turns * PI / 2;
+    var goal = a.mv.turns * PI / 2;
+    if (!a.t0) { a.t0 = now; if (this.onAim) this.onAim(this, goal, 0, { left: a.ms - Math.max(0, performance.now() - now), ms: a.ms, linear: a.linear }); }
+    var k = clamp01((now - a.t0) / a.ms);
     tw.angle = goal * (a.linear ? k : easeInOut(k));
     if (k >= 1) this.finishAuto();
   };
