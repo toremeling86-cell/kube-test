@@ -38,24 +38,24 @@
 </script>
 <link rel="preload" href="site/fonts/schibsted-grotesk-600.woff2" as="font" type="font/woff2" crossorigin>
 <title>Kubelo – From your first solve to your fastest</title>
-<meta name="description" content="Solve on the screen, scan your real cube, or connect a GAN smart cube. Free. No account. No ads.">
+<meta name="description" content="Solve on screen, scan your real cube, or connect a GAN smart cube. Free. No ads. No account.">
 <meta name="theme-color" content="#030714">
 <link rel="canonical" href="https://kubelo.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kubelo">
 <meta property="og:url" content="https://kubelo.app/">
 <meta property="og:title" content="Kubelo – From your first solve to your fastest">
-<meta property="og:description" content="Solve on the screen, scan your real cube, or connect a GAN smart cube. Free. No account. No ads.">
+<meta property="og:description" content="Solve on screen, scan your real cube, or connect a GAN smart cube. Free. No ads. No account.">
 <meta property="og:image" content="https://kubelo.app/site/og-kubelo.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A scrambled cube over the sea at night, next to the Kubelo name and the words “From your first solve to your fastest.”">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Kubelo – From your first solve to your fastest">
-<meta name="twitter:description" content="Solve on the screen, scan your real cube, or connect a GAN smart cube. Free. No account. No ads.">
+<meta name="twitter:description" content="Solve on screen, scan your real cube, or connect a GAN smart cube. Free. No ads. No account.">
 <meta name="twitter:image" content="https://kubelo.app/site/og-kubelo.jpg">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Kubelo","url":"https://kubelo.app/","applicationCategory":"GameApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Tore Meling"},"description":"Solve a 3D cube on the screen, scan your real cube with the camera, or connect a GAN smart cube. Free, no account, no ads."}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Kubelo","url":"https://kubelo.app/","applicationCategory":"GameApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Tore Meling"},"description":"Solve on screen, scan your real cube, or connect a GAN smart cube. Free. No ads. No account."}
 </script>
 <link rel="icon" href="/kube-test/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="site/favicon.svg">
@@ -617,10 +617,10 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   transition:opacity 0.38s var(--ease), transform 0.38s var(--ease);
 }
 .hero-live-app.on{opacity:1;pointer-events:auto;transform:none}
-.hero-live-wrap{position:relative;flex:1;min-height:0;width:100%;height:100%}
+.hero-live-wrap{position:relative;flex:1;min-height:0;width:100%;height:100%;overflow:hidden}
 .hero-live-loader{
   position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
-  font-size:12px;color:var(--soft);background:#07122b;transition:opacity 0.35s ease;pointer-events:none;
+  font-size:12px;color:var(--soft);background:#07122b url(site/sky/sky-dusk-p.webp) center/cover no-repeat;transition:opacity 0.35s ease;pointer-events:none;
 }
 .hero-live-loader.done{opacity:0}
 /* Kubelo er åpen i en annen fane som ikke kan ta den nye versjonen i bruk nå (Mia 06.12): to linjer i stedet for «Opening Kubelo…», uten spinner. */
@@ -634,8 +634,11 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
 }
 @keyframes spin{to{transform:rotate(360deg)}}
 .hero-live-wrap iframe{
-  position:relative;z-index:2;width:100%;height:100%;border:0;background:transparent;display:block;
+  position:absolute;left:0;top:0;z-index:2;width:100%;height:100%;border:0;background:transparent;display:block;
+  transform-origin:0 0;opacity:0;transition:opacity 0.34s var(--ease);
 }
+.hero-live-wrap iframe.ready{opacity:1}
+#hero-phone{scroll-margin-top:84px}
 .mini-action.accent{
   border-color:rgba(245,243,238,0.34);background:rgba(245,243,238,0.08);color:var(--ink);
 }
@@ -1252,7 +1255,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
     <div class="hero-grid">
       <div>
         <h1 class="display hero-in hero-in-1" id="h-hero">From your first solve to your fastest.</h1>
-        <p class="lead hero-in hero-in-2">Solve on the screen, scan your real cube, or connect a GAN smart cube. Free. No account. No ads.</p>
+        <p class="lead hero-in hero-in-2">Solve on screen, scan your real cube, or connect a GAN smart cube. Free. No ads. No account.</p>
         <div class="cta-row hero-in hero-in-3">
           <a class="btn-primary" href="/kube-test/play/">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play-fill"/></svg>
@@ -1300,7 +1303,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
                 <span>Turn the cube</span>
               </div>
 
-              <p class="app-home-copy">Learn on the screen, or scan your real cube.</p>
+              <p class="app-home-copy">Learn on screen, or scan your real cube.</p>
 
               <div class="app-home-bar" role="group" aria-label="App controls">
                 <button type="button" class="app-act" id="phone-act-play" aria-label="Play">
@@ -1361,7 +1364,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
         <article class="trio-step active" data-trio="0">
           <span class="eyebrow"><i></i>Scan</span>
           <h2 class="chapter-h2">Show the camera your cube.</h2>
-          <p class="lead">A few photos, and Kubelo builds your cube on the screen. Photos are never stored or shared.</p>
+          <p class="lead">Take a few photos and Kubelo builds your cube on screen. Photos are never stored or shared.</p>
         </article>
 
         <article class="trio-step" data-trio="1">
@@ -1553,7 +1556,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
               </button>
             </li>
           </ol>
-          <p class="ladder-note">Times for the 3×3 on the screen.</p>
+          <p class="ladder-note">For 3x3 solves on screen.</p>
         </div>
       </div>
     </div>
@@ -1646,7 +1649,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
       <img src="site/favicon.svg" width="30" height="30" alt="">
       <span class="wm">KUBELO</span>
     </div>
-    <p class="finale-sub">Free. No account. No ads.</p>
+    <p class="finale-sub">Free. No ads. No account.</p>
 
     <div class="cta-row">
       <a class="btn-primary" href="/kube-test/play/">
@@ -1986,7 +1989,28 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   function aimSound(c, target, angle, tween) {
     var d = Math.abs(target - angle) / LAND;
     if (!soundOn || !Math.round(target / (Math.PI / 2))) return;
-    turnSound(c.reduced || d <= 1 ? 0 : tween ? Math.max(0, tween.left - (tween.linear ? 1 / d : Math.cbrt(1 / (4 * d))) * tween.ms) / 1000 : 0.055 * Math.log(d));
+    turnSound(c.reduced || d <= 1 ? 0 : tween ? tweenWait(c, d, tween) : glideWait(c, d));
+  }
+  // The frames as the cube draws them: one every F ms (learned in site/kit.js), the last at c.last. glideWait and tweenWait both plan on it.
+  function frameGrid(c) {
+    var F = c.fms || 1000 / 60, now = performance.now(), last = c.last || 0;
+    return { F: F, now: now, last: last, live: last && now - last < 2 * F };
+  }
+  // The glide lands in a frame, not between two: the smack is planned for the first frame that draws the layer within 1 degree (Wing 09.12, a44).
+  // twistTick (site/cube.js) shrinks what is left by e^(-dt / 0.055 s) once per frame, with dt the time since the frame before, at most 0.05 s.
+  // With the loop running, the next frame comes one frame after the last; on a resting cube it comes within a frame, so half a frame is the best guess.
+  function glideWait(c, d) {
+    var g = frameGrid(c), F = g.F, now = g.now, last = g.last, live = g.live;
+    var t = live ? Math.max(now, last + F) : now + F / 2, left = d * Math.exp(-Math.min(50, last ? t - last : 50) / 55);
+    for (var i = 0; left > 1 && i < 600; i++) { t += F; left *= Math.exp(-Math.min(50, F) / 55); }
+    return (t - now) / 1000;
+  }
+  // A tween (a move Help or the replay plays) lands in a frame too (Wing 09.12, the replay): autoStep (site/kit.js) starts it in the frame at c.last and draws
+  // goal × ease((now − start) / ms) in every frame, so it lands in the first frame at or after the time the eased angle comes within 1 degree.
+  function tweenWait(c, d, tween) {
+    var g = frameGrid(c), start = g.live ? g.last : g.now - (tween.ms - tween.left);
+    var cross = tween.ms - (tween.linear ? 1 / d : Math.cbrt(1 / (4 * d))) * tween.ms;
+    return Math.max(0, start + Math.max(1, Math.ceil(cross / g.F - 1e-6)) * g.F - g.now) / 1000;
   }
   function playSolved() {
     if (!soundOn) return;
@@ -2128,7 +2152,24 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   var heroLiveLoader = document.getElementById('hero-live-loader');
   var heroCapNative = document.getElementById('hero-caption-native');
   var heroCapLive = document.getElementById('hero-caption-live');
-  var heroLiveFrame = null, heroLiveOpen = false, heroLiveVenter = false;
+  var heroLiveFrame = null, heroLiveOpen = false, heroLiveVenter = false, heroLiveRo = null, HERO_LIVE_MIN_W = 338;
+
+  /* Appen i telefonrammen på forsiden har alltid minst 338 CSS-px (S23-bredde) og skaleres ned med transform på smale laptop-vinduer (f.eks. 244 px ved 1366x657). */
+  function fitLiveFrame() {
+    if (!heroLiveFrame || !heroLiveWrap) return;
+    var w = heroLiveWrap.clientWidth, h = heroLiveWrap.clientHeight;
+    if (!(w > 0 && h > 0)) return;
+    if (w < HERO_LIVE_MIN_W) {
+      var s = w / HERO_LIVE_MIN_W;
+      heroLiveFrame.style.width = HERO_LIVE_MIN_W + 'px';
+      heroLiveFrame.style.height = (h / s).toFixed(2) + 'px';
+      heroLiveFrame.style.transform = 'scale(' + s.toFixed(6) + ')';
+    } else {
+      heroLiveFrame.style.width = '100%';
+      heroLiveFrame.style.height = '100%';
+      heroLiveFrame.style.transform = '';
+    }
+  }
 
   function openLiveApp() {
     if (narrow()) { window.location.href = '/kube-test/play/'; return; }
@@ -2141,10 +2182,80 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
     heroLiveEl.setAttribute('aria-hidden', 'false');
     if (heroCapNative) heroCapNative.style.display = 'none';
     if (heroCapLive) heroCapLive.style.display = 'flex';
+    fitLiveFrame();
     if (!heroLiveFrame && !heroLiveVenter) {
       heroLiveVenter = true;
       nyesteIRammen().then(lagRammen);
     }
+    try { bringPhoneIn(); lookAgainWhenStill(); } catch (e) { /* the frame is open; only the scrolling failed */ }
+  }
+  // The frame opens where the button was. A page scrolled so the button sat at the top opened the app above the window (Wing and Neon 09.12, landing-ramme-skala-1366):
+  // bring the whole phone into view below the top bar (scroll-margin-top). When it is taller than the room under the bar, its top (with Menu) is what shows.
+  function phoneTall() { return heroPhone.getBoundingClientRect().height > window.innerHeight - 84; }
+  function bringPhoneIn() {
+    if (!heroPhone || !heroPhone.scrollIntoView) return;
+    if (window.performance && performance.mark) performance.mark('kubelo-phone-in');
+    heroPhone.scrollIntoView({ block: phoneTall() ? 'start' : 'nearest', behavior: kit.reduced ? 'auto' : 'smooth' });
+  }
+  function phoneInView() {
+    var r = heroPhone.getBoundingClientRect(), bar = document.getElementById('topbar'), under = bar ? bar.getBoundingClientRect().bottom : 0;
+    return r.top >= under - 0.5 && (phoneTall() ? r.top <= 84.5 : r.bottom <= window.innerHeight + 0.5);
+  }
+  // A click can land while the page is still gliding from a wheel notch (about 200 ms), and the glide goes on after it (Wing 09.12, skala-fiks-7). So look once more
+  // when the page has come to rest (scrollend, or 150 ms without scrolling), deciding at most 3 s after the click. Any new input from the user, or closing the frame, calls it off.
+  // A wheel turned while the page is busy (cube.js loading, 400–815 ms) can reach us only after scrollend, and then after look has acted (Wing 10.12, R3). Its timeStamp
+  // still says when it was turned (r3ts: 10 of 10), so look acts one frame and one task late, letting queued input arrive first, and if the first input after it was
+  // turned before look acted, the page goes back to where look found it. There is no waiting for a quiet page: the app starting in the frame keeps the page busy
+  // for seconds, and look would never come (a98 on look v4).
+  var stopLook = null, stopUndo = null;
+  function lookAgainWhenStill() {
+    if (stopLook) stopLook();
+    if (stopUndo) stopUndo();
+    // Looks once the page has come to rest: on scrollend, 150 ms after the last scroll, or at 2 s if nothing scrolled. Decides never later than 3 s after the click,
+    // never after the visitor scrolls, touches or types, and never if the page moved between deciding and acting.
+    var quiet = 0, limit = 0, start = Date.now(), ends = ['wheel', 'touchstart', 'keydown', 'pointerdown'], opt = { passive: true };
+    var frameW = 0, taskW = 0, yLook = 0;
+    function stop() {
+      clearTimeout(quiet); clearTimeout(limit); clearTimeout(taskW); cancelAnimationFrame(frameW);
+      window.removeEventListener('scroll', onScroll, opt); window.removeEventListener('scrollend', look, opt);
+      ends.forEach(function (n) { window.removeEventListener(n, stop, opt); });
+      stopLook = null;
+    }
+    function look() {
+      clearTimeout(quiet); clearTimeout(limit);
+      window.removeEventListener('scroll', onScroll, opt); window.removeEventListener('scrollend', look, opt);
+      if (Date.now() - start > 3000) { stop(); return; }
+      // The decision is made here, within 3 s. The act can come later when the thread is busy, so our own waiting never makes look give up.
+      yLook = window.scrollY;
+      frameW = requestAnimationFrame(function () { taskW = setTimeout(act, 0); });
+    }
+    function act() {
+      stop();
+      if (Math.abs(window.scrollY - yLook) > 1) return; // the page moved while look waited, by something we do not see (the scrollbar): leave it
+      if (window.performance && performance.mark) performance.mark('kubelo-phone-look');
+      if (heroLiveOpen && !phoneInView()) { var y0 = window.scrollY, tAct = performance.now(); bringPhoneIn(); undoIfBefore(y0, tAct); }
+    }
+    function onScroll() { clearTimeout(quiet); quiet = setTimeout(look, 150); }
+    window.addEventListener('scroll', onScroll, opt); window.addEventListener('scrollend', look, opt);
+    ends.forEach(function (n) { window.addEventListener(n, stop, opt); });
+    quiet = setTimeout(look, 2000);
+    limit = setTimeout(stop, 3000);
+    stopLook = stop;
+  }
+  // The first input after look acted: if it was given before look acted (e.timeStamp, the time the visitor gave it), the visitor had already moved on, so the page
+  // goes back to where look found it. A glide starts slowly (2 px in the first 90 ms in a98), so the step back is a few px. Passive, no time limit.
+  function undoIfBefore(y0, tAct) {
+    var ends = ['wheel', 'touchstart', 'keydown', 'pointerdown'], opt = { passive: true };
+    function off() { ends.forEach(function (n) { window.removeEventListener(n, first, opt); }); stopUndo = null; }
+    function first(e) {
+      off();
+      if (e.timeStamp < tAct) {
+        window.scrollTo({ top: y0, behavior: 'instant' });
+        if (window.performance && performance.mark) performance.mark('kubelo-phone-look-avbrutt');
+      }
+    }
+    ends.forEach(function (n) { window.addEventListener(n, first, opt); });
+    stopUndo = off;
   }
   /*
    * Rammen viser aldri en eldre app enn forsiden (Wing 06.12, rad 1 i nettside-rettinger-0612.md). Forsiden styres ikke av tjenestearbeideren (den gjelder bare /play/),
@@ -2154,12 +2265,18 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
    * (state/update.ts: når den skjules og ikke er opptatt). Rammen lages først når den nye versjonen styrer, så den aldri vises gammel og aldri lastes på nytt.
    * Uten tjenestearbeider, ved første besøk, uten nett eller med en eldre tjenestearbeider som ikke svarer, lages rammen med en gang som før.
    */
+  // Hver versjon spørres om startfila én gang (Wing 10.12, diag-skjult2). Når den nye versjonen kaller skipWaiting, stopper Chromium den gamle før den nye tar over. Får den
+  // gamle en melding i det den stoppes, startes den igjen, og den nye tar aldri over: 5 av 5 røde kjøringer hadde en slik omstart, 15–33 ms etter stoppen, og ingen av 25
+  // grønne. Før dette spurte runde den gamle hvert ca. 515 ms så lenge den nye ventet. Startfila til en versjon endrer seg aldri, så svaret huskes per arbeider. Bare ekte
+  // svar huskes: et tidsavbrudd (null) spørres om igjen.
+  var startfiler = typeof WeakMap === 'function' ? new WeakMap() : null;
   function startfil(w) {
     return new Promise(function (ok) {
       if (!w) return ok(null);
+      if (startfiler && startfiler.has(w)) return ok(startfiler.get(w));
       var c = new MessageChannel();
       var t = setTimeout(function () { ok(null); }, 1500);
-      c.port1.onmessage = function (e) { clearTimeout(t); ok(e.data); };
+      c.port1.onmessage = function (e) { clearTimeout(t); if (startfiler && e.data != null) startfiler.set(w, e.data); ok(e.data); };
       w.postMessage('entry', [c.port2]);
     });
   }
@@ -2229,14 +2346,47 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
       heroLiveFrame.title = 'Kubelo app';
       heroLiveFrame.setAttribute('allow', 'camera; bluetooth; accelerometer; gyroscope; fullscreen');
       heroLiveFrame.addEventListener('load', function () {
-        if (heroLiveLoader) heroLiveLoader.classList.add('done');
+        fitLiveFrame();
+        var shown = false;
+        function reveal() {
+          if (shown) return;
+          shown = true;
+          heroLiveFrame.classList.add('ready');
+          if (heroLiveLoader) heroLiveLoader.classList.add('done');
+        }
+        try {
+          var doc = heroLiveFrame.contentDocument;
+          var veil = doc && doc.getElementById('veil');
+          if (!veil || veil.classList.contains('is-gone')) {
+            reveal();
+          } else {
+            var mo = new MutationObserver(function () {
+              if (veil.classList.contains('is-gone')) {
+                mo.disconnect();
+                reveal();
+              }
+            });
+            mo.observe(veil, { attributes: true, attributeFilter: ['class'] });
+            setTimeout(function () { mo.disconnect(); reveal(); }, 4500);
+          }
+        } catch (e) {
+          reveal();
+        }
       });
       heroLiveWrap.appendChild(heroLiveFrame);
+      fitLiveFrame();
+      if (!heroLiveRo && typeof ResizeObserver === 'function') {
+        heroLiveRo = new ResizeObserver(fitLiveFrame);
+        heroLiveRo.observe(heroLiveWrap);
+      }
+      window.addEventListener('resize', fitLiveFrame);
     }
   }
   function closeLiveApp() {
     if (!heroLiveOpen) return;
     heroLiveOpen = false;
+    if (stopLook) stopLook();
+    if (stopUndo) stopUndo();
     if (heroPhone) heroPhone.classList.remove('live-app');
     heroLiveEl.classList.remove('on');
     heroLiveEl.setAttribute('aria-hidden', 'true');

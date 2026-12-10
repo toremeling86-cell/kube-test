@@ -142,6 +142,7 @@
   function softDpr(S) { return Math.min(2, Math.max(1, SOFT_S / Math.max(1, S))); }
   Cube.prototype.frame = function (now) {
     this.raf = 0;
+    var gap = this.last ? now - this.last : 0; if (gap > 2.5 && gap < 40) this.fms = this.fms ? this.fms * 0.9 + gap * 0.1 : gap;
     var dt = Math.min(0.05, Math.max(0, (now - (this.last || now)) / 1000)); this.last = now;
     var L = this.layFn ? this.measure() : (this.lay || this.measure()); if (!L || !(L.S > 1)) return;
     if (this.auto) this.autoStep(now);
