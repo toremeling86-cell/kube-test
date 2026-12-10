@@ -1939,8 +1939,8 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   syncAtmosphere();
 
   // Sound, OFF until turned on. CLIPS: the cut points (ms) in site/kubelyd-*.wav from src/engine/lyd/klipp.ts: 0, then the smack and end of each clip.
-  var CLIPS = [0, 95.397, 248.163, 315.034, 472.925, 531.791, 690.998, 777.823, 937.370, 1032.948, 1190.499, 1283.492, 1422.585,
-    1473.175, 1612.222, 1704.150, 1854.626, 1952.313, 2105.692, 2175.215, 2329.410, 2429.342, 2588.798, 2662.494, 2814.626];
+  var CLIPS = [0, 94.807, 227.007, 293.968, 451.905, 510.771, 669.955, 766.349, 923.084, 1009.932, 1169.569, 1265.442, 1422.993,
+    1515.374, 1654.490, 1752.676, 1905.556, 1997.460, 2147.982, 2199.841, 2338.866, 2412.494, 2564.671, 2664.580, 2785.510];
   var LAND = Math.PI / 180, CLIP_GAIN = 0.43;
   var soundOn = false, audioCtx = null, clipBuf = null, clipBusy = false, clipLast = [];
   var soundBtn = document.getElementById('sound-toggle');
@@ -1953,10 +1953,10 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   }
   function loadClips() {
     var ctx = ensureAudio(); if (!ctx) return;
-    if (clipBuf) { turnSound(0); return; }
+    if (clipBuf) { turnSound(performance.now()); return; }
     if (clipBusy) return;
     clipBusy = true;
-    fetch('site/kubelyd-d6bbce33.wav').then(function (r) {
+    fetch('site/kubelyd-4e18c5be.wav').then(function (r) {
       if (!r.ok) throw 0;
       return r.arrayBuffer();
     }).then(function (data) {
@@ -1964,10 +1964,12 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
         var p = ctx.decodeAudioData(data, ok, no);
         if (p && p.catch) p.catch(no);
       });
-    }).then(function (buf) { clipBuf = buf; clipBusy = false; turnSound(0); }, function () { clipBusy = false; });
+    }).then(function (buf) { clipBuf = buf; clipBusy = false; turnSound(performance.now()); }, function () { clipBusy = false; });
   }
-  // The smack is heard when the layer lands, in wait seconds; with less time than the clip has before the smack, the clip starts inside that part.
-  function turnSound(wait) {
+  // The smack is heard when the layer lands, at land (performance.now() time); with less time than the clip has before the smack, the clip starts inside that part.
+  // The two clocks are read right after each other, and last, when the sound is ready to start: the clip often has to start at once, so a stall after the reading would make it late.
+  // A stall before the reading only starts the clip further in, and the smack stays where the layer lands.
+  function turnSound(land) {
     if (!soundOn || !clipBuf) return;
     try {
       var ctx = ensureAudio(), i, n = (CLIPS.length - 1) / 2;
@@ -1975,13 +1977,14 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
       clipLast.push(i); if (clipLast.length > 4) clipLast.shift();
       var rate = 0.97 + Math.random() * 0.06, vol = CLIP_GAIN * (0.85 + Math.random() * 0.3);
       var lat = Math.min(0.06, Math.max(0, ctx.outputLatency > 0 ? ctx.outputLatency : ctx.baseLatency || 0));
-      var now = ctx.currentTime, begin = now + Math.max(0, wait - lat) - (CLIPS[2 * i + 1] - CLIPS[2 * i]) / 1000 / rate, skip = Math.max(0, now - begin);
-      var when = now + (skip ? 0 : begin - now), off = CLIPS[2 * i] / 1000 + skip * rate;
       var src = ctx.createBufferSource(), g = ctx.createGain();
       src.buffer = clipBuf; src.playbackRate.value = rate;
-      g.gain.setValueAtTime(skip ? 0 : vol, when); if (skip) g.gain.linearRampToValueAtTime(vol, when + 0.003);
       src.connect(g); g.connect(ctx.destination);
       src.onended = function () { src.disconnect(); g.disconnect(); };
+      var at = performance.now(), now = ctx.currentTime;
+      var begin = now + Math.max(0, (land - at) / 1000 - lat) - (CLIPS[2 * i + 1] - CLIPS[2 * i]) / 1000 / rate, skip = Math.max(0, now - begin);
+      var when = now + (skip ? 0 : begin - now), off = CLIPS[2 * i] / 1000 + skip * rate;
+      g.gain.setValueAtTime(skip ? 0 : vol, when); if (skip) g.gain.linearRampToValueAtTime(vol, when + 0.003);
       src.start(when, off, CLIPS[2 * i + 2] / 1000 - off);
     } catch (e) { /* ignore audio errors */ }
   }
@@ -1989,9 +1992,9 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   function aimSound(c, target, angle, tween) {
     var d = Math.abs(target - angle) / LAND;
     if (!soundOn || !Math.round(target / (Math.PI / 2))) return;
-    turnSound(c.reduced || d <= 1 ? 0 : tween ? tweenWait(c, d, tween) : glideWait(c, d));
+    turnSound(c.reduced || d <= 1 ? performance.now() : tween ? tweenLand(c, d, tween) : glideLand(c, d));
   }
-  // The frames as the cube draws them: one every F ms (learned in site/kit.js), the last at c.last. glideWait and tweenWait both plan on it.
+  // The frames as the cube draws them: one every F ms (learned in site/kit.js), the last at c.last. glideLand and tweenLand both plan on it, and give the landing in performance.now() time.
   function frameGrid(c) {
     var F = c.fms || 1000 / 60, now = performance.now(), last = c.last || 0;
     return { F: F, now: now, last: last, live: last && now - last < 2 * F };
@@ -1999,18 +2002,18 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   // The glide lands in a frame, not between two: the smack is planned for the first frame that draws the layer within 1 degree (Wing 09.12, a44).
   // twistTick (site/cube.js) shrinks what is left by e^(-dt / 0.055 s) once per frame, with dt the time since the frame before, at most 0.05 s.
   // With the loop running, the next frame comes one frame after the last; on a resting cube it comes within a frame, so half a frame is the best guess.
-  function glideWait(c, d) {
+  function glideLand(c, d) {
     var g = frameGrid(c), F = g.F, now = g.now, last = g.last, live = g.live;
     var t = live ? Math.max(now, last + F) : now + F / 2, left = d * Math.exp(-Math.min(50, last ? t - last : 50) / 55);
     for (var i = 0; left > 1 && i < 600; i++) { t += F; left *= Math.exp(-Math.min(50, F) / 55); }
-    return (t - now) / 1000;
+    return t;
   }
   // A tween (a move Help or the replay plays) lands in a frame too (Wing 09.12, the replay): autoStep (site/kit.js) starts it in the frame at c.last and draws
   // goal × ease((now − start) / ms) in every frame, so it lands in the first frame at or after the time the eased angle comes within 1 degree.
-  function tweenWait(c, d, tween) {
+  function tweenLand(c, d, tween) {
     var g = frameGrid(c), start = g.live ? g.last : g.now - (tween.ms - tween.left);
     var cross = tween.ms - (tween.linear ? 1 / d : Math.cbrt(1 / (4 * d))) * tween.ms;
-    return Math.max(0, start + Math.max(1, Math.ceil(cross / g.F - 1e-6)) * g.F - g.now) / 1000;
+    return Math.max(g.now, start + Math.max(1, Math.ceil(cross / g.F - 1e-6)) * g.F);
   }
   function playSolved() {
     if (!soundOn) return;
