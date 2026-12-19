@@ -508,6 +508,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
    Byttes et bilde, må --bunn måles på nytt: e2e landing-telefoner sammenligner feltet med bildets nederste synlige rad. I Records (06.12) skjærer object-fit: cover
    bort litt mer av bunnen på PC enn på telefon, så midtfargen er snittet av den nederste raden og raden ca. 20 px over (#12234f), og den holder i begge. */
 .phone-shot-frame::after{content:'';flex:0 0 16px;background:var(--bunn, transparent)}
+.phone-back .phone-shot{object-position:50% 100%}
 
 /* ---------- CHAPTER 1: HERO ---------- */
 .hero{
@@ -1074,7 +1075,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   color:var(--soft);
 }
 /* The same tag on the Records screenshot, just above its Hall of Fame (the names there are made up, L2). Over bildet står den på et mørkt felt så den kan leses, fortsatt uten kant. */
-.phone-example{position:absolute;top:39%;right:4%;z-index:23;pointer-events:none;padding:3px 7px;border-radius:5px;background:rgba(4,10,26,0.66);line-height:1.3}
+.phone-example{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);z-index:23;pointer-events:none;line-height:1.3}
 
 .finale-sign{
   display:inline-flex;align-items:center;justify-content:center;gap:12px;
@@ -1476,13 +1477,13 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
               <span>12:45</span>
               <span class="sb-icons"><svg viewBox="0 0 28 12" style="width:24px;height:10px"><use href="#i-sb-sig"/></svg></span>
             </div>
-            <div class="phone-shot-frame" style="background:linear-gradient(90deg,#11377f,#11377e,#153980);--bunn:linear-gradient(90deg,#091a3f,#12234f,#0f2248)">
-              <div class="phone-shot-safe" style="background:linear-gradient(90deg,#11377f,#11377e,#153980)"></div>
-              <img class="phone-shot" data-src="site/screens/5-rom-utg2.webp" decoding="async" alt="Kubelo’s Records room over the sea at dusk, with Today’s cube, an example Hall of Fame, You and Your league.">
+            <div class="phone-shot-frame" style="background:linear-gradient(90deg,#15234a,#16234a,#16234a);--bunn:linear-gradient(90deg,#060a17,#050a19,#050a18)">
+              <div class="phone-shot-safe" style="background:linear-gradient(90deg,#15234a,#16234a,#16234a)"></div>
+              <img class="phone-shot" data-src="site/screens/5-rom-utg2.webp" decoding="async" alt="Kubelo’s Records room over a golden sea, with Today’s cube, an example Hall of Fame, You and Your league.">
             </div>
-            <span class="hof-example-tag phone-example" aria-hidden="true">Example</span>
             <div class="phone-homebar" aria-hidden="true"></div>
           </div>
+          <span class="hof-example-tag phone-example" aria-hidden="true">Example</span>
         </div>
         <!-- Hardware 3b: iPhone 16 Pro -->
         <div class="phone phone-iphone phone-iphone-warm phone-front">
@@ -1578,8 +1579,8 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
               <span>12:45</span>
               <span class="sb-icons"><svg viewBox="0 0 28 12" style="width:25px;height:10px"><use href="#i-sb-sig"/></svg></span>
             </div>
-            <div class="phone-shot-frame" style="background:#09235d;--bunn:linear-gradient(90deg,#040d2d,#050d2c,#1a233e)">
-              <div class="phone-shot-safe" style="background:#09235d"></div>
+            <div class="phone-shot-frame" style="background:#0f2056;--bunn:linear-gradient(90deg,#07051e,#05051f,#06051e)">
+              <div class="phone-shot-safe" style="background:#0f2056"></div>
               <img class="phone-shot" data-src="site/screens/7-hall-of-fame.webp" decoding="async" alt="Hall of Fame in Kubelo, with an example fastest solve of 9.84 seconds">
             </div>
             <button type="button" class="hof-hotspot" id="hof-watch-hotspot" aria-label="Watch the 9.84-second solve again, move by move"></button>
