@@ -612,6 +612,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
 /* On-demand live kubelo.app/play/ inside Hero iPhone 16 Pro (0ms startup cost!) */
 .hero-live-app{
   position:absolute;inset:0;z-index:19;
+  padding:14px 0;box-sizing:border-box;
   display:flex;flex-direction:column;background:#07122b;
   opacity:0;pointer-events:none;transform:scale(0.985);
   transition:opacity 0.38s var(--ease), transform 0.38s var(--ease);
@@ -1348,7 +1349,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
         </div>
         <div class="phone-caption" id="hero-caption-live" style="display:none">
           <span>Playing Kubelo</span>
-          <a class="mini-action accent" href="/kube-test/play/" target="_blank" rel="noopener">⤢ Fullscreen</a>
+          <a class="mini-action accent" id="hero-full-live" href="/kube-test/play/" target="_blank" rel="noopener">⤢ Fullscreen</a>
           <button type="button" class="mini-action" id="hero-close-live">✕ Back</button>
         </div>
       </div>
@@ -1399,7 +1400,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
 
             <!-- 0: Scan -->
             <div class="screen-layer on" data-trio-screen="0">
-              <div class="phone-shot-frame" style="background:#020d21;--bunn:linear-gradient(90deg,#554334,#924d4a,#b2a598)">
+              <div class="phone-shot-frame" style="background:#020d21;--bunn:linear-gradient(90deg,#373432,#3d3b3c,#424242)">
                 <div class="phone-shot-safe" style="background:#020d21"></div>
                 <img class="phone-shot" data-src="site/screens/scan-utg2.webp" decoding="async" alt="A real scrambled cube on a table inside Kubelo’s camera scanner, with the hint “Turn it over.”">
               </div>
@@ -1673,6 +1674,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
       <nav aria-label="About Kubelo">
         <a href="privacy.html">Privacy</a>
         <a href="leaderboard-rules.html">Leaderboard rules</a>
+        <a href="terms.html">Terms of use</a>
         <a href="mailto:kontakt@kubelo.app">Contact</a>
       </nav>
       <span>Made by Tore Meling.</span>
@@ -2156,6 +2158,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   var heroCapNative = document.getElementById('hero-caption-native');
   var heroCapLive = document.getElementById('hero-caption-live');
   var heroLiveFrame = null, heroLiveOpen = false, heroLiveVenter = false, heroLiveRo = null, HERO_LIVE_MIN_W = 338;
+  var heroLiveSeq = 0, heroLiveStopVent = null, heroLiveStopReveal = null;
 
   /* Appen i telefonrammen på forsiden har alltid minst 338 CSS-px (S23-bredde) og skaleres ned med transform på smale laptop-vinduer (f.eks. 244 px ved 1366x657). */
   function fitLiveFrame() {
@@ -2188,7 +2191,13 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
     fitLiveFrame();
     if (!heroLiveFrame && !heroLiveVenter) {
       heroLiveVenter = true;
-      nyesteIRammen().then(lagRammen);
+      var seq = ++heroLiveSeq;
+      nyesteIRammen().then(function () {
+        if (seq !== heroLiveSeq) return;
+        heroLiveVenter = false;
+        heroLiveStopVent = null;
+        if (heroLiveOpen) lagRammen();
+      });
     }
     try { bringPhoneIn(); lookAgainWhenStill(); } catch (e) { /* the frame is open; only the scrolling failed */ }
   }
@@ -2291,7 +2300,6 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
       w.postMessage('ramme', [c.port2]);
     });
   }
-  function pause(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
   // En annen /play/-fane som er skjult og ikke opptatt, tar den nye versjonen i bruk selv på 1–2 s (målt 06.12). Står den fortsatt etter OPPTATT_VIS_MS, er den i bruk
   // (en runde, en duell eller synlig i et annet vindu), og da sier rammen det i stedet for å vise en eldre versjon.
   var OPPTATT_VIS_MS = 3000, opptattFra = 0;
@@ -2302,10 +2310,15 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
     var linje = document.getElementById('hero-live-annen');
     if (linje) linje.hidden = false;
   }
+  // Fristen for å vente på en ny utgave i rammen (blindveier C #2): 7 s når ingenting laster ned (f.eks. gammel sw.js fra nett), og 14 s mens en ny versjon laster ned.
+  // Er Kubelo åpen i en annen fane («opptatt»), gjelder ingen frist: rammen venter med beskjeden som før.
+  var FRIST_STILLE_MS = 7000, FRIST_LAST_MS = 14000;
   function nyesteIRammen() {
+    var seq = heroLiveSeq;
     if (!('serviceWorker' in navigator)) return Promise.resolve();
     var reg, ute;
     return navigator.serviceWorker.getRegistration('/kube-test/play/').then(function (r) {
+      if (seq !== heroLiveSeq) return null;
       reg = r;
       if (!reg || !reg.active) return null;
       return fetch('/kube-test/play/index.html', { cache: 'no-cache' }).then(function (res) { return res.ok ? res.text() : ''; }).then(function (html) {
@@ -2313,83 +2326,206 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
         return m ? m[0] : null;
       }, function () { return null; });
     }).then(function (u) {
+      if (seq !== heroLiveSeq) return;
       ute = u;
       if (!ute) return;
       return startfil(reg.active).then(function (aktiv) {
+        if (seq !== heroLiveSeq) return;
         // En eldre tjenestearbeider som ikke svarer (null), er alt vi har: rammen lages som før.
         if (aktiv === null || aktiv === ute) return;
-        reg.update().catch(function () {});
-        var runde = function () {
-          if (!heroLiveOpen) return pause(500).then(runde);
-          return startfil(reg.active).then(function (a) {
-            if (a === ute) return;
-            var w = reg.waiting;
-            return startfil(w).then(function (v) {
-              if (v !== ute) return pause(250).then(runde);
-              return spørRammen(w).then(function (svar) {
-                if (svar === 'opptatt') visAnnenFane();
-                if (svar !== 'tar-over') return pause(500).then(runde);
-                return new Promise(function (ok) {
-                  if (w.state === 'activated') return ok();
-                  w.addEventListener('statechange', function () { if (w.state === 'activated') ok(); });
-                  setTimeout(ok, 5000);
-                }).then(runde);
+        return new Promise(function (ferdig) {
+          var slutt = false, lasterNed = false, opptatt = false;
+          var startet = Date.now(), ventTimer = 0, fristTimer = 0, ventOk = null, actRydd = null, fulgt = [];
+          function vekk() {
+            if (ventTimer) { clearTimeout(ventTimer); ventTimer = 0; }
+            if (ventOk) { var f = ventOk; ventOk = null; f(); }
+          }
+          function rydd() {
+            if (slutt) return;
+            slutt = true;
+            clearTimeout(fristTimer); fristTimer = 0;
+            if (ventTimer) { clearTimeout(ventTimer); ventTimer = 0; }
+            if (actRydd) actRydd();
+            reg.removeEventListener('updatefound', paaNy);
+            for (var i = 0; i < fulgt.length; i++) fulgt[i].w.removeEventListener('statechange', fulgt[i].fn);
+            fulgt = [];
+            if (heroLiveStopVent === rydd) heroLiveStopVent = null;
+            vekk();
+            ferdig();
+          }
+          function settFrist() {
+            clearTimeout(fristTimer); fristTimer = 0;
+            if (slutt || opptatt) return;
+            var igjen = (lasterNed ? FRIST_LAST_MS : FRIST_STILLE_MS) - (Date.now() - startet);
+            if (igjen <= 0) return rydd();
+            fristTimer = setTimeout(rydd, igjen);
+          }
+          function foelg(w) {
+            if (!w) return;
+            for (var i = 0; i < fulgt.length; i++) if (fulgt[i].w === w) return;
+            var forrige = w.state;
+            if (forrige === 'installing') { lasterNed = true; settFrist(); }
+            var fn = function () {
+              var naa = w.state;
+              // Installasjonen feilet (f.eks. én fil manglet eller full lagring): åpne versjonen som finnes i stedet for et evig hjul.
+              if (naa === 'redundant' && forrige === 'installing' && !reg.waiting && (!reg.installing || reg.installing === w)) {
+                rydd();
+                return;
+              }
+              forrige = naa;
+              if (naa === 'installed' || naa === 'activated') vekk();
+            };
+            w.addEventListener('statechange', fn);
+            fulgt.push({ w: w, fn: fn });
+          }
+          function paaNy() {
+            lasterNed = true;
+            settFrist();
+            foelg(reg.installing);
+          }
+          function sove(ms) {
+            if (slutt) return Promise.resolve();
+            return new Promise(function (ok) {
+              ventOk = ok;
+              ventTimer = setTimeout(function () { ventTimer = 0; ventOk = null; ok(); }, ms);
+            });
+          }
+          heroLiveStopVent = rydd;
+          reg.addEventListener('updatefound', paaNy);
+          if (reg.installing) foelg(reg.installing);
+          settFrist();
+          reg.update().then(function () {
+            if (!slutt && reg.installing) foelg(reg.installing);
+          }, function () {
+            if (!slutt && !reg.installing && !reg.waiting) rydd();
+          });
+          function runde() {
+            if (slutt || seq !== heroLiveSeq || !heroLiveOpen) return rydd();
+            if (reg.installing) foelg(reg.installing);
+            return startfil(reg.active).then(function (a) {
+              if (slutt || a === ute) return rydd();
+              var w = reg.waiting;
+              return startfil(w).then(function (v) {
+                if (slutt) return;
+                if (v !== ute) return sove(250).then(runde);
+                return spørRammen(w).then(function (svar) {
+                  if (slutt) return;
+                  if (svar === 'opptatt') {
+                    opptatt = true;
+                    clearTimeout(fristTimer); fristTimer = 0;
+                    visAnnenFane();
+                  } else if (opptatt) {
+                    opptatt = false;
+                    startet = Date.now();
+                    settFrist();
+                  }
+                  if (svar !== 'tar-over') return sove(500).then(runde);
+                  return new Promise(function (ok) {
+                    if (slutt || w.state === 'activated') return ok();
+                    var t = 0, ferdigAct = false;
+                    function stopAct() {
+                      if (ferdigAct) return;
+                      ferdigAct = true;
+                      w.removeEventListener('statechange', onAct);
+                      clearTimeout(t);
+                      if (actRydd === stopAct) actRydd = null;
+                      ok();
+                    }
+                    function onAct() {
+                      if (w.state === 'activated' || w.state === 'redundant') stopAct();
+                    }
+                    actRydd = stopAct;
+                    w.addEventListener('statechange', onAct);
+                    t = setTimeout(stopAct, 5000);
+                  }).then(runde);
+                });
               });
             });
-          });
-        };
-        return runde();
+          }
+          runde();
+        });
       });
     }).catch(function () {});
   }
   function lagRammen() {
-    if (!heroLiveFrame) {
-      heroLiveFrame = document.createElement('iframe');
-      heroLiveFrame.src = '/kube-test/play/';
-      heroLiveFrame.title = 'Kubelo app';
-      heroLiveFrame.setAttribute('allow', 'camera; bluetooth; accelerometer; gyroscope; fullscreen');
-      heroLiveFrame.addEventListener('load', function () {
-        fitLiveFrame();
-        var shown = false;
-        function reveal() {
-          if (shown) return;
-          shown = true;
-          heroLiveFrame.classList.add('ready');
-          if (heroLiveLoader) heroLiveLoader.classList.add('done');
-        }
-        try {
-          var doc = heroLiveFrame.contentDocument;
-          var veil = doc && doc.getElementById('veil');
-          if (!veil || veil.classList.contains('is-gone')) {
-            reveal();
-          } else {
-            var mo = new MutationObserver(function () {
-              if (veil.classList.contains('is-gone')) {
-                mo.disconnect();
-                reveal();
-              }
-            });
-            mo.observe(veil, { attributes: true, attributeFilter: ['class'] });
-            setTimeout(function () { mo.disconnect(); reveal(); }, 4500);
-          }
-        } catch (e) {
-          reveal();
-        }
-      });
-      heroLiveWrap.appendChild(heroLiveFrame);
+    if (!heroLiveOpen || heroLiveFrame) return;
+    var frame = document.createElement('iframe');
+    heroLiveFrame = frame;
+    heroLiveFrame.src = '/kube-test/play/';
+    frame.title = 'Kubelo app';
+    frame.setAttribute('allow', 'camera; bluetooth; accelerometer; gyroscope; fullscreen');
+    frame.addEventListener('load', function () {
+      if (frame !== heroLiveFrame || !frame.isConnected) return;
       fitLiveFrame();
-      if (!heroLiveRo && typeof ResizeObserver === 'function') {
-        heroLiveRo = new ResizeObserver(fitLiveFrame);
-        heroLiveRo.observe(heroLiveWrap);
+      var shown = false, mo = null, timer = 0;
+      function rydd() {
+        if (mo) { mo.disconnect(); mo = null; }
+        if (timer) { clearTimeout(timer); timer = 0; }
+        if (heroLiveStopReveal === rydd) heroLiveStopReveal = null;
       }
-      window.addEventListener('resize', fitLiveFrame);
+      function reveal() {
+        if (shown || frame !== heroLiveFrame || !frame.isConnected) return;
+        shown = true;
+        rydd();
+        frame.classList.add('ready');
+        if (heroLiveLoader) heroLiveLoader.classList.add('done');
+      }
+      heroLiveStopReveal = rydd;
+      try {
+        var doc = frame.contentDocument;
+        var veil = doc && doc.getElementById('veil');
+        if (!veil || veil.classList.contains('is-gone')) {
+          reveal();
+        } else {
+          mo = new MutationObserver(function () {
+            if (veil.classList.contains('is-gone')) reveal();
+          });
+          mo.observe(veil, { attributes: true, attributeFilter: ['class'] });
+          timer = setTimeout(reveal, 4500);
+        }
+      } catch (e) {
+        reveal();
+      }
+    });
+    heroLiveWrap.appendChild(frame);
+    fitLiveFrame();
+    if (!heroLiveRo && typeof ResizeObserver === 'function') {
+      heroLiveRo = new ResizeObserver(fitLiveFrame);
+      heroLiveRo.observe(heroLiveWrap);
     }
+    window.addEventListener('resize', fitLiveFrame);
+  }
+  function lagreRammen() {
+    if (!heroLiveFrame) return;
+    try {
+      // Samme opprinnelse: pagehide i rammen kaller pauseTimer og saveSession synkront i dette klikket før rammen rives (Neon 16.12).
+      var win = heroLiveFrame.contentWindow;
+      if (win) win.dispatchEvent(new (win.Event || Event)('pagehide'));
+    } catch (e) { /* rammen er ikke klar eller er sperret */ }
+  }
+  function rivRammen() {
+    if (heroLiveStopReveal) heroLiveStopReveal();
+    if (heroLiveFrame) {
+      lagreRammen();
+      heroLiveFrame.remove();
+      heroLiveFrame = null;
+    }
+    window.removeEventListener('resize', fitLiveFrame);
+    if (heroLiveRo) { heroLiveRo.disconnect(); heroLiveRo = null; }
   }
   function closeLiveApp() {
     if (!heroLiveOpen) return;
     heroLiveOpen = false;
+    heroLiveSeq++;
+    heroLiveVenter = false;
+    opptattFra = 0;
+    if (heroLiveStopVent) heroLiveStopVent();
     if (stopLook) stopLook();
     if (stopUndo) stopUndo();
+    rivRammen();
+    if (heroLiveLoader) heroLiveLoader.classList.remove('done', 'annen');
+    var annen = document.getElementById('hero-live-annen');
+    if (annen) annen.hidden = true;
     if (heroPhone) heroPhone.classList.remove('live-app');
     heroLiveEl.classList.remove('on');
     heroLiveEl.setAttribute('aria-hidden', 'true');
@@ -2399,6 +2535,8 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   }
   document.getElementById('hero-open-live').addEventListener('click', openLiveApp);
   document.getElementById('hero-close-live').addEventListener('click', closeLiveApp);
+  var heroFullLive = document.getElementById('hero-full-live');
+  if (heroFullLive) heroFullLive.addEventListener('click', closeLiveApp);
   document.getElementById('phone-act-trophy').addEventListener('click', openLiveApp);
   document.getElementById('phone-act-menu').addEventListener('click', openLiveApp);
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && heroLiveOpen) closeLiveApp(); });
