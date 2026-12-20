@@ -503,6 +503,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
 .phone-shot{
   flex:1;min-height:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%;
 }
+.phone-shot[data-src],.phone-shot[data-lazy-retry]{opacity:0}
 /* Bunnen av skjermen er et eget felt for hjemmestreken, som på en ekte telefon (K2, 06.12): skjermbildet slutter 16 px over kanten, så streken (6–9,5 px fra kanten)
    aldri ligger over teksten nederst i appen («Ranked on the 3×3 list.», «Your turn»). Feltet har fargene fra bunnen av hvert bilde (--bunn på rammen), som toppen har fra toppen.
    Byttes et bilde, må --bunn måles på nytt: e2e landing-telefoner sammenligner feltet med bildets nederste synlige rad. I Records (06.12) skjærer object-fit: cover
@@ -1798,6 +1799,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
     });
     if (trioCaption) trioCaption.textContent = trioCaptions[idx] || '';
     if (helpCtrl) helpCtrl.setActive(idx === 1);
+    if (kit.lazy.check) kit.lazy.check();
   }
   document.querySelectorAll('[data-trio-btn]').forEach(function (btn) {
     btn.addEventListener('click', function () { setTrio(Number(btn.getAttribute('data-trio-btn'))); });
@@ -1824,6 +1826,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
       document.querySelectorAll('[data-mob-btn]').forEach(function (b) {
         b.classList.toggle('on', b === btn);
       });
+      if (kit.lazy.check) kit.lazy.check();
     });
   });
 
@@ -2665,6 +2668,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
       hofPlaying = true;
       hofReplayEl.classList.add('on');
       hofReplayEl.setAttribute('aria-hidden', 'false');
+      if (kit.lazy.check) kit.lazy.check();
       if (hofWatchBtn) hofWatchBtn.textContent = '↺ Watch again';
       if (!hofCube) {
         hofCube = new kit.Cube(hofBox, {

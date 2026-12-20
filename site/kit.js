@@ -59,11 +59,70 @@
    * They are fetched 250 px before they are reached, so the first screen never pays for them.
    */
   kit.lazy = function (wide) {
-    var set = function (im) { var src = (wide && im.getAttribute('data-wide')) || im.getAttribute('data-src'); if (src) { im.src = src; im.removeAttribute('data-src'); } };
+    var pending = [], failed = [], raf = 0, io = null, delays = [400, 1200, 2800];
+    function detach() {
+      if (pending.length) return;
+      if (io) { io.disconnect(); io = null; }
+      G.removeEventListener('scroll', onScroll);
+      G.removeEventListener('resize', check);
+      G.removeEventListener('hashchange', check);
+    }
+    function start(im) {
+      var idx = pending.indexOf(im);
+      if (idx >= 0) pending.splice(idx, 1);
+      if (io) io.unobserve(im);
+      var src = (wide && im.getAttribute('data-wide')) || im.getAttribute('data-src');
+      if (!src) { detach(); return; }
+      im.removeAttribute('data-src');
+      var tries = 0, timer = 0;
+      function retryNow() {
+        if (timer) { clearTimeout(timer); timer = 0; }
+        tries = 0;
+        im.setAttribute('data-lazy-retry', '1');
+        im.removeAttribute('src');
+        timer = setTimeout(function () { timer = 0; im.src = src; }, 0);
+      }
+      im.addEventListener('load', function () {
+        if (timer) { clearTimeout(timer); timer = 0; }
+        im.removeAttribute('data-lazy-retry');
+        var fi = failed.indexOf(retryNow);
+        if (fi >= 0) failed.splice(fi, 1);
+      });
+      im.addEventListener('error', function () {
+        if (timer) { clearTimeout(timer); timer = 0; }
+        if (tries < delays.length) {
+          im.setAttribute('data-lazy-retry', '1');
+          im.removeAttribute('src');
+          timer = setTimeout(function () { timer = 0; im.src = src; }, delays[tries++]);
+        } else {
+          im.removeAttribute('data-lazy-retry');
+          if (failed.indexOf(retryNow) < 0) failed.push(retryNow);
+        }
+      });
+      im.src = src;
+      detach();
+    }
+    function check() {
+      raf = 0;
+      if (!pending.length) { detach(); return; }
+      var vh = G.innerHeight || D.documentElement.clientHeight || 800;
+      var pad = 250 * (G.kubeloZoom || 1);
+      for (var i = pending.length - 1; i >= 0; i--) {
+        var im = pending[i], r = im.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && r.top <= vh + pad && r.bottom >= -pad) start(im);
+      }
+    }
+    function onScroll() { if (!raf && pending.length) raf = requestAnimationFrame(check); }
+    kit.lazy.check = check;
     var all = [].slice.call(D.querySelectorAll('img[data-src]'));
-    if (!G.IntersectionObserver) { all.forEach(set); return; }
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { set(e.target); io.unobserve(e.target); } }); }, { rootMargin: margin('250px') });
+    if (!G.IntersectionObserver) { all.forEach(start); return; }
+    pending = all.slice();
+    io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) start(e.target); }); }, { rootMargin: margin('250px') });
     all.forEach(function (im) { io.observe(im); });
+    G.addEventListener('scroll', onScroll, { passive: true });
+    G.addEventListener('resize', check, { passive: true });
+    G.addEventListener('hashchange', check, { passive: true });
+    G.addEventListener('online', function () { failed.splice(0).forEach(function (fn) { fn(); }); });
   };
   // ---------- small maths ----------
   var clamp01 = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
