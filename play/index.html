@@ -33,7 +33,7 @@
       --kube-color-ground og --kube-color-veil og blekket til --kube-color-text (design-system/tokens.json; src/ui/veil.test.ts holder dem like), og ordmerket står på plassen til
       `.scr-wordmark` i toppfeltet (56 px høyt, 52 liggende). Reglene står i kolonne 0, så testen finner dem.
     -->
-    <style>html,body{background:#0b0b0c;height:100%;margin:0}.veil{z-index:20;pointer-events:none;background:radial-gradient(70% 60% at 50% 45%,#1d1c1a 0%,#0b0b0c 70%);transition:opacity .9s cubic-bezier(.16,1,.3,1),visibility 0s linear .9s;position:fixed;inset:0}.veil.is-gone{opacity:0;visibility:hidden;transition:opacity .75s cubic-bezier(.16,1,.3,1) .15s,visibility 0s linear .9s}.veil:before{content:"";background:radial-gradient(ellipse 120% 62% at 50% 100%, var(--veil-glow,transparent) 0%, transparent 100%), radial-gradient(ellipse 90% 45% at 50% 0%, var(--veil-top,transparent) 0%, transparent 100%);opacity:0;animation:1.4s cubic-bezier(.2,.8,.2,1) .15s forwards veil-glow;position:absolute;inset:0}@keyframes veil-glow{to{opacity:1}}.veil-mark{filter:opacity()}.veil.is-gone .veil-mark{filter:opacity(0);transition:filter .15s linear}.veil-mark{left:calc(4px + env(safe-area-inset-left,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 28px);opacity:.28;width:98.8px;height:15px;animation:2.4s cubic-bezier(.2,.8,.2,1) infinite veil-breathe;display:block;position:absolute;transform:translateY(-50%)}.veil.is-gone .veil-mark{animation-play-state:paused}@media (height<=520px) and (aspect-ratio>=1){.veil-mark{top:calc(env(safe-area-inset-top,0px) + 26px)}}@media (prefers-reduced-motion:reduce){.veil-mark{opacity:.45;animation:none}.veil:before{opacity:1;animation:none}}@keyframes veil-breathe{0%,to{opacity:.28}50%{opacity:.62}}</style>
+    <style>html,body{background:#0b0b0c;height:100%;margin:0}.veil{z-index:20;pointer-events:none;background:radial-gradient(70% 60% at 50% 45%,#1d1c1a 0%,#0b0b0c 70%);transition:opacity .9s cubic-bezier(.16,1,.3,1),visibility 0s linear .9s;position:fixed;inset:0}.veil.is-gone{opacity:0;visibility:hidden;transition:opacity .32s cubic-bezier(.3,0,.3,1),visibility 0s linear .32s}.veil:before{content:"";--veil-y:40%;background:linear-gradient(transparent var(--veil-y), var(--veil-low,transparent) calc(var(--veil-y) + 20%)), radial-gradient(ellipse 130% 26% at 50% var(--veil-y), var(--veil-glow,transparent) 0%, transparent 100%), radial-gradient(ellipse 90% 45% at 50% 0%, var(--veil-top,transparent) 0%, transparent 100%);opacity:0;animation:1.4s cubic-bezier(.2,.8,.2,1) .15s forwards veil-glow;position:absolute;inset:0}@keyframes veil-glow{to{opacity:1}}.veil-mark{filter:opacity()}.veil.is-gone .veil-mark{filter:opacity(0);transition:filter .1s linear}.veil-mark{left:calc(4px + env(safe-area-inset-left,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 28px);opacity:.28;width:98.8px;height:15px;animation:2.4s cubic-bezier(.2,.8,.2,1) infinite veil-breathe;display:block;position:absolute;transform:translateY(-50%)}.veil.is-gone .veil-mark{animation-play-state:paused}@media (height<=520px) and (aspect-ratio>=1){.veil-mark{top:calc(env(safe-area-inset-top,0px) + 26px)}.veil:before{--veil-y:32%}}@media (prefers-reduced-motion:reduce){.veil-mark{opacity:.45;animation:none}.veil:before{opacity:1;animation:none}}@keyframes veil-breathe{0%,to{opacity:.28}50%{opacity:.62}}</style>
     <noscript><style>.veil{display:none}</style></noscript>
     <script id="skriften">
       // Skriften i telefonen. Et Android-skall med `textScale()` gir den i prosent, og slutter å forstørre selv når siden spør. Siden setter den på rotskriften her, før det første bildet, så de samme reglene gjelder som i nettleseren
@@ -66,7 +66,7 @@
       })();
     </script>
     <script id="startvakt">
-      // Oppstartsvakt (build/startvakt.test.ts): uten imports; forsvinner når sløret løftes.
+      // Oppstartsvakt (build/startvakt.test.ts), uten imports.
       (function () {
         var d = document, started = function () {
           var v = d.getElementById('veil');
@@ -79,35 +79,59 @@
           if (card && card.parentNode) card.parentNode.removeChild(card);
           card = null;
         };
-        var show = function () {
+        // main.tsx ber også om kortet, når kopien ikke kan leses.
+        var show = window.kubeloStartFailed = function () {
           if (started()) return done();
           if (card) return;
           card = d.createElement('div');
           card.setAttribute('role', 'alert');
           card.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:30;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:24px;text-align:center;color:#ECEAE4;font:1rem/1.4 system-ui,sans-serif';
-          var title = d.createElement('p');
-          title.style.cssText = 'margin:auto 0 12px;font-size:1.25rem;font-weight:600';
-          title.textContent = "Kubelo couldn't start";
-          var text = d.createElement('p');
-          text.style.cssText = 'margin:0 0 24px;max-width:18.75em;opacity:.8';
-          text.textContent = 'Check your connection and try again. If it keeps happening, update your browser.';
-          var btn = d.createElement('button');
-          btn.type = 'button';
-          btn.style.cssText = 'min-height:48px;padding:0 28px;border:1px solid rgba(236,234,228,.6);border-radius:24px;background:none;color:inherit;font:inherit;font-weight:600';
-          btn.textContent = 'Try again';
+          var add = function (into, tag, css, words) {
+            var e = d.createElement(tag);
+            e.style.cssText = css;
+            e.textContent = words;
+            return into.appendChild(e);
+          };
+          add(card, 'p', 'margin:auto 0 12px;font-size:1.25rem;font-weight:600', "Kubelo couldn't start");
+          // I Android-appen er det WebView som oppdateres.
+          var sh = window.KubeloShell, app = sh && (!sh.platform || sh.platform() === 'android');
+          var text = add(card, 'p', 'margin:0 0 24px;max-width:18.75em;opacity:.8', 'Check your connection and try again. If it keeps happening, update ' + (app ? '' : 'your browser.'));
+          if (app) {
+            add(text, 'a', 'color:inherit', 'Android System WebView').href = 'https://play.google.com/store/apps/details?id=com.google.android.webview';
+            add(text, 'span', '', ' on Google Play.');
+          }
+          var btn = add(card, 'button', 'min-height:48px;padding:0 28px;border:1px solid rgba(236,234,228,.6);border-radius:24px;background:none;color:inherit;font:inherit;font-weight:600', 'Try again');
+          // Siden kommer fra lageret, så en nyere utgave må ta over først. Ellers kommer den samme feilen igjen.
+          var newer = function (go) {
+            var sw = navigator.serviceWorker, over = false, next = function () { if (!over) { over = true; go(); } };
+            if (!sw || !sw.controller || !sw.getRegistration) return next();
+            setTimeout(next, 6000);
+            sw.getRegistration().then(function (r) {
+              if (!r) return next();
+              sw.addEventListener('controllerchange', function () { location.reload(); });
+              var take = function () { if (r.waiting) r.waiting.postMessage('skipWaiting'); else next(); };
+              if (r.waiting) return take();
+              return r.update().then(function () {
+                var w = r.installing;
+                if (!w) return take();
+                w.addEventListener('statechange', function () { if (w.state === 'installed') take(); else if (w.state === 'redundant') next(); });
+              });
+            }).then(null, next);
+          };
           btn.onclick = function () {
+            if (btn.disabled) return;
+            btn.disabled = true;
+            btn.style.opacity = '.5';
+            newer(reload);
+          };
+          var reload = function () {
             var fs = window.fetch && /^Apple/.test(navigator.vendor) ? d.querySelectorAll('link[rel="modulepreload"],link[rel="stylesheet"],script[src]') : [];
             var left = fs.length, again = function () { if (--left < 1) location.reload(); };
             for (var i = 0; i < fs.length; i++) fetch(fs[i].href || fs[i].src).then(again, again);
             if (!left) return again();
-            btn.style.opacity = '.5';
             setTimeout(function () { location.reload(); }, 4000);
           };
-          var link = d.createElement('a');
-          link.href = 'mailto:kontakt@kubelo.app?subject=Kubelo%20stopped%20working&body=' + encodeURIComponent((typeof navigator !== 'undefined' && navigator.userAgent) || '');
-          link.style.cssText = 'margin-top:16px;margin-bottom:auto;padding:12px 4px;font-size:.875rem;color:inherit;opacity:.8;overflow-wrap:anywhere';
-          link.textContent = 'Write to us · kontakt@kubelo.app';
-          card.appendChild(title); card.appendChild(text); card.appendChild(btn); card.appendChild(link);
+          add(card, 'a', 'margin-top:16px;margin-bottom:auto;padding:12px 4px;font-size:.875rem;color:inherit;opacity:.8;overflow-wrap:anywhere', 'Write to us · kontakt@kubelo.app').href = 'mailto:kontakt@kubelo.app?subject=Kubelo%20stopped%20working&body=' + encodeURIComponent(navigator.userAgent);
           d.documentElement.appendChild(card);
           poll = setInterval(function () { if (started()) done(); }, 1000);
         };
@@ -120,21 +144,21 @@
         setTimeout(show, 25000);
       })();
     </script>
-    <script type="module" crossorigin src="/kube-test/play/assets/index-D9ZOMwsf.js"></script>
+    <script type="module" crossorigin src="/kube-test/play/assets/index-Llq5aXAV.js"></script>
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/rolldown-runtime-XKyaHtl9.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/react-CFYXFdqO.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/cube-iSAOp81T.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/keys-C0WUKiCO.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/wiping-C43ZGAKh.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/preload-helper-CrqkzOrV.js">
-    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/ChunkBoundary-BSJ4aljg.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/ChunkBoundary-DUh3Dwzv.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/core-6Fox2abY.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/prefs-CNxIwf7x.js">
-    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/t-C_Ve1nOa.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/t-Dk1WmIPs.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/debug-e29s2OK3.js">
-    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/migrations-D7sZZVLB.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/migrations-Qg347x8W.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/features-D4dUVg3H.js">
-    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/nav-DpBsIDlY.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/nav-DYoiM6D3.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/identity-B8QrPm73.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/shell-B7K56IN6.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/notation-CaTfMHiJ.js">
@@ -142,33 +166,37 @@
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/scrambler-17cCyJC_.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/moveText-BJI-1Pr_.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/moveDir-94zINchM.js">
-    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/three-Cxw8GCn9.js">
-    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/orientation-B3lYKE8g.js">
-    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/looks-CKnV2ENj.js">
-    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/viewControl-nhNjVfiy.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/three-D-43MJy7.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/orientation-BiAhh8qT.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/looks-B9-MhA3m.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/viewControl-D-sOffU8.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/replayLog-Kyws5OLp.js">
-    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/sky-CFarMUMy.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/sky-B7OsdqRY.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/marks-DhD57rME.js">
-    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/environment-DdJV-vvv.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/environment-0AKSZJ6Q.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/rules-DJUn4HCk.js">
-    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/slices-DZrzc4lX.js">
-    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/terrainCache-us76TUyH.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/slices-BmaEEM2j.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/terrainCache-h8bL-JIo.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/lookColors-DPp3Z3Du.js">
-    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/store-D11tMJlw.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/store-CLFCsGQv.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/duel-CY_OHoYl.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/smartLinked-B92guKoB.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/store-DoP-5_BL.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/homePose-Dl5ch30m.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/tokens-CgVohT2h.js">
-    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/modeTransition-CH8rZbkG.js">
-    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/solves-t6uFziKB.js">
-    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/learn-DDVGJOWx.js">
-    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/cockpit-Bq6x1dgH.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/modeTransition-BJMOx1JU.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/solves-BdrLfcGR.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/learn-BvddiEXQ.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/dom-2FXj3HYi.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/cockpit-CkafuSbO.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/idle-Urq_uY1z.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/saved-Bs529oWY.js">
     <link rel="modulepreload" crossorigin href="/kube-test/play/assets/scanHost-9vhr5cs2.js">
-    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/reload-BC_Ht8_w.js">
-    <link rel="stylesheet" crossorigin href="/kube-test/play/assets/cockpit-DogvMVkB.css">
-    <link rel="stylesheet" crossorigin href="/kube-test/play/assets/index-cYkQmljr.css">
-      <link rel="modulepreload" crossorigin href="/kube-test/play/assets/stopt-Dl83Yg3P.js">
-    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/studioRig-CTXE6WgM.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/reload-DenemiUD.js">
+    <link rel="stylesheet" crossorigin href="/kube-test/play/assets/cockpit-Rjz_M8hU.css">
+    <link rel="stylesheet" crossorigin href="/kube-test/play/assets/index-HWco5f8e.css">
+      <link rel="modulepreload" crossorigin href="/kube-test/play/assets/stopt-CsRbBk4o.js">
+    <link rel="modulepreload" crossorigin href="/kube-test/play/assets/studioRig-DSd5em_8.js">
   </head>
   <body>
     <div id="root"></div>
@@ -177,7 +205,7 @@
       // Skjæret i sløret følger stedet som er valgt (havet for nye spillere, fjellet for eksisterende med kube.view.pin), i gyllen time for alle (steg 2 i 1.0).
       // På tom lagring i Android-skallet leses telefonens sikkerhetskopi (`KubeloShell.backupRead()`) før noe annet, så sløret får riktig farge og `main.tsx` kan kontrollere med `parseBackup`. Feiler lagringen, blir sløret havet.
       (function () {
-        var glow = { mountains: ['236,160,118,.5', '70,100,190,.2'], ocean: ['240,150,112,.5', '60,84,176,.2'], earth: ['70,120,210,.38', '0,0,0,0'] };
+        var glow = { mountains: ['236,160,118,.5', '70,100,190,.2', '30,14,64,.85'], ocean: ['240,150,112,.5', '60,84,176,.2', '20,12,30,.85'], earth: ['0,0,0,0', '0,0,0,0', '70,120,210,.1'] };
         var place = 'ocean';
         try {
           var pin = localStorage.getItem('kube.view.pin');
@@ -185,7 +213,8 @@
           if (!hasKube) {
             for (var i = localStorage.length; i--; ) {
               var k = localStorage.key(i);
-              if (k && k.indexOf('kube.') === 0 && k !== 'kube.probe') { hasKube = true; break; }
+              // Feilloggen alene er en start som ikke kom i gang, ikke en telefon som er brukt før (det samme i `ensureMigrated`).
+              if (k && k.indexOf('kube.') === 0 && k !== 'kube.probe' && k !== 'kube.errors.v1') { hasKube = true; break; }
             }
           }
           if (hasKube) {
@@ -223,6 +252,7 @@
         var veil = document.getElementById('veil');
         veil.style.setProperty('--veil-glow', 'rgba(' + glow[place][0] + ')');
         veil.style.setProperty('--veil-top', 'rgba(' + glow[place][1] + ')');
+        veil.style.setProperty('--veil-low', 'rgba(' + glow[place][2] + ')');
         // Alderssignalet ved oppstart (alderssignal-1.0.md punkt 1): ber Android-skallet spørre Google Play, uten å røre hovedbunten.
         try { if (window.KubeloShell && typeof window.KubeloShell.ageStart === 'function') window.KubeloShell.ageStart(); } catch (e) {}
       })();
