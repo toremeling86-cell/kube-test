@@ -46,14 +46,14 @@
 <meta property="og:url" content="https://kubelo.app/">
 <meta property="og:title" content="Kubelo – From your first solve to your fastest">
 <meta property="og:description" content="Solve on screen, scan your real cube, or connect a GAN smart cube. Free. No ads. No account.">
-<meta property="og:image" content="https://kubelo.app/site/og-kubelo.jpg">
+<meta property="og:image" content="https://kubelo.app/site/og-kubelo.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A scrambled cube over the sea at night, next to the Kubelo name and the words “From your first solve to your fastest.”">
+<meta property="og:image:alt" content="A scrambled cube floats above the ocean, lit by a low golden sun. Text beside the cube reads “Kubelo” and “From your first solve to your fastest.”">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Kubelo – From your first solve to your fastest">
 <meta name="twitter:description" content="Solve on screen, scan your real cube, or connect a GAN smart cube. Free. No ads. No account.">
-<meta name="twitter:image" content="https://kubelo.app/site/og-kubelo.jpg">
+<meta name="twitter:image" content="https://kubelo.app/site/og-kubelo.jpg?v=2">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Kubelo","url":"https://kubelo.app/","applicationCategory":"GameApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Tore Meling"},"description":"Solve on screen, scan your real cube, or connect a GAN smart cube. Free. No ads. No account."}
 </script>
@@ -383,6 +383,10 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   content:'';position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
   background:linear-gradient(180deg, rgba(255,255,255,0.20) 0%, transparent 16%, transparent 86%, rgba(120,175,255,0.14) 100%);
 }
+/* PC og bærbar med lavt vindu: telefonen gir plass til raden under («Play the full app», «Reset», «Scramble»), minst 16 px over kanten (2.39). Fra 739 px høyde er høyden som før. Bredden er den på siden selv: en telefon med skrivebordsversjonen på har et bredt vindu, men viser telefonutgaven. */
+@container kl (min-width: 920px){
+  .hero .phone{height:min(608px, 74svh / var(--kz,1), 100svh / var(--kz,1) - 192px)}
+}
 /* Right-side power button */
 .phone::after{
   content:'';position:absolute;right:-3px;top:25%;width:3px;height:54px;border-radius:0 2px 2px 0;
@@ -569,7 +573,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   pointer-events:none;
 }
 .app-home-top{
-  position:absolute;top:36px;left:18px;right:18px;z-index:8;
+  position:absolute;top:32px;left:18px;right:18px;z-index:8;
   display:flex;align-items:center;justify-content:space-between;pointer-events:none;
 }
 .app-home-wm{
@@ -623,7 +627,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
 .hero-live-wrap{position:relative;flex:1;min-height:0;width:100%;height:100%;overflow:hidden}
 .hero-live-loader{
   position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
-  font-size:12px;color:var(--soft);background:#07122b url(site/sky/sky-dusk-p.webp) center/cover no-repeat;transition:opacity 0.35s ease;pointer-events:none;
+  font-size:12px;color:var(--soft);background:#07122b url(site/sky/sky-golden-p.webp) center/cover no-repeat;transition:opacity 0.35s ease;pointer-events:none;
 }
 .hero-live-loader.done{opacity:0}
 /* Kubelo er åpen i en annen fane som ikke kan ta den nye versjonen i bruk nå (Mia 06.12): to linjer i stedet for «Opening Kubelo…», uten spinner. */
@@ -762,7 +766,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
 
 /* Layer 2: LIVE Interactive Help inside phone */
 .help-ui{position:relative;width:100%;height:100%;background:#0a1632;overflow:hidden}
-.help-ui .help-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 44%;pointer-events:none}
+.help-ui .help-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;pointer-events:none}
 .help-top{
   position:absolute;top:30px;left:16px;right:16px;z-index:6;
   display:flex;align-items:flex-start;justify-content:space-between;color:rgba(248,246,241,0.95);
@@ -1284,7 +1288,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
               <span class="sb-icons"><svg viewBox="0 0 28 12" style="width:26px;height:11px"><use href="#i-sb-sig"/></svg></span>
             </div>
             <div class="app-home" id="app-home">
-              <img class="app-home-bg" src="site/sky/sky-dusk-p.webp" alt="">
+              <img class="app-home-bg" src="site/sky/sky-golden-p.webp" alt="">
               <div class="app-home-top">
                 <span class="app-home-wm">KUBELO</span>
                 <div class="app-home-icons">
@@ -1411,7 +1415,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
             <!-- 1: Help -->
             <div class="screen-layer" data-trio-screen="1">
               <div class="help-ui">
-                <img class="help-bg" data-src="site/sky/sky-dusk-p.webp" alt="" decoding="async">
+                <img class="help-bg" data-src="site/sky/sky-golden-p.webp" alt="" decoding="async">
                 <div class="help-top" aria-hidden="true">
                   <svg class="ic" viewBox="0 0 24 24"><use href="#i-home"/></svg>
                   <div class="help-clock"><b id="help-clock-val">0.00</b><small>with Help</small></div>
@@ -1446,8 +1450,8 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
 
             <!-- 2: Learn -->
             <div class="screen-layer" data-trio-screen="2">
-              <div class="phone-shot-frame" style="background:linear-gradient(90deg,#262032,#1f1c31,#161931);--bunn:linear-gradient(90deg,#322527,#2a2124,#1a1a23)">
-                <div class="phone-shot-safe" style="background:linear-gradient(90deg,#262032,#1f1c31,#161931)"></div>
+              <div class="phone-shot-frame" style="background:linear-gradient(90deg,#1d1827,#1a1626,#1f1926);--bunn:linear-gradient(90deg,#160f16,#0f0a11,#060613)">
+                <div class="phone-shot-safe" style="background:linear-gradient(90deg,#1d1827,#1a1626,#1f1926)"></div>
                 <img class="phone-shot" data-src="site/screens/2-guide-steg1.webp" decoding="async" alt="Kubelo Learn guide, Step 1 Daisy">
               </div>
             </div>
@@ -1478,8 +1482,8 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
               <span>12:45</span>
               <span class="sb-icons"><svg viewBox="0 0 28 12" style="width:24px;height:10px"><use href="#i-sb-sig"/></svg></span>
             </div>
-            <div class="phone-shot-frame" style="background:linear-gradient(90deg,#15234a,#16234a,#16234a);--bunn:linear-gradient(90deg,#060a17,#050a19,#050a18)">
-              <div class="phone-shot-safe" style="background:linear-gradient(90deg,#15234a,#16234a,#16234a)"></div>
+            <div class="phone-shot-frame" style="background:linear-gradient(90deg,#15234b,#17234a,#16244a);--bunn:linear-gradient(90deg,#060a19,#060a19,#060a19)">
+              <div class="phone-shot-safe" style="background:linear-gradient(90deg,#15234b,#17234a,#16244a)"></div>
               <img class="phone-shot" data-src="site/screens/5-rom-utg2.webp" decoding="async" alt="Kubelo’s Records room over a golden sea, with Today’s cube, an example Hall of Fame, You and Your league.">
             </div>
             <div class="phone-homebar" aria-hidden="true"></div>
@@ -1495,8 +1499,8 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
               <span>9:41</span>
               <span class="sb-icons"><svg viewBox="0 0 28 12" style="width:25px;height:10px"><use href="#i-sb-sig"/></svg></span>
             </div>
-            <div class="phone-shot-frame" style="background:linear-gradient(90deg,#6f6ba7,#5960a6,#3b54a5);--bunn:linear-gradient(90deg,#3e3135,#312a34,#121f36)">
-              <div class="phone-shot-safe" style="background:linear-gradient(90deg,#6f6ba7,#5960a6,#3b54a5)"></div>
+            <div class="phone-shot-frame" style="background:linear-gradient(90deg,#5f5884,#585484,#595585);--bunn:linear-gradient(90deg,#2b181c,#1b0e20,#0f061b)">
+              <div class="phone-shot-safe" style="background:linear-gradient(90deg,#5f5884,#585484,#595585)"></div>
               <img class="phone-shot" data-src="site/screens/6-today.webp" decoding="async" alt="Today’s cube in Kubelo, over a golden sea">
             </div>
             <div class="phone-homebar" aria-hidden="true"></div>
@@ -1580,8 +1584,8 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
               <span>12:45</span>
               <span class="sb-icons"><svg viewBox="0 0 28 12" style="width:25px;height:10px"><use href="#i-sb-sig"/></svg></span>
             </div>
-            <div class="phone-shot-frame" style="background:#0f2056;--bunn:linear-gradient(90deg,#07051e,#05051f,#06051e)">
-              <div class="phone-shot-safe" style="background:#0f2056"></div>
+            <div class="phone-shot-frame" style="background:linear-gradient(90deg,#102058,#102058,#102058);--bunn:linear-gradient(90deg,#0a071d,#09061d,#09061d)">
+              <div class="phone-shot-safe" style="background:linear-gradient(90deg,#102058,#102058,#102058)"></div>
               <img class="phone-shot" data-src="site/screens/7-hall-of-fame.webp" decoding="async" alt="Hall of Fame in Kubelo, with an example fastest solve of 9.84 seconds">
             </div>
             <button type="button" class="hof-hotspot" id="hof-watch-hotspot" aria-label="Watch the 9.84-second solve again, move by move"></button>
