@@ -1741,7 +1741,9 @@ h1,h2,h3,p{margin:0;overflow-wrap:break-word}
   // Only the hero's sky loads with the page. The others come when their part of the page is 250 px away, and at the latest when they are shown.
   function loadSky(name) {
     document.querySelectorAll('.atmo[data-atmo="' + name + '"] img[data-sky-src]').forEach(function (im) {
-      im.src = im.getAttribute('data-sky-src');
+      var small = im.getAttribute('data-sky-src'), file = skyFX ? skyFX.skyFile(small) : small;
+      if (file !== small) im.onerror = function () { im.onerror = null; im.src = small; };
+      im.src = file;
       im.removeAttribute('data-sky-src');
     });
   }
