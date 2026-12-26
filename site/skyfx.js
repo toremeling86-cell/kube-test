@@ -255,11 +255,13 @@
     var stars = [];
     for (var i = 0; i < 155; i++) {
       var yBias = Math.pow(rand(), 1.35) * 0.84; // naturally denser higher up in the sky
+      var x = rand(), m = Math.pow(rand(), 2.6);
       stars.push({
-        x: rand(),
+        x: x,
         y: yBias,
-        r: 0.45 + Math.pow(rand(), 2.6) * 1.25,
-        a: 0.25 + rand() * 0.65,
+        // Lyset følger størrelsen: mange små og svake, få store og sterke. En stor og svak prikk ser ut som støv på en tett skjerm.
+        r: 0.45 + m * 0.95,
+        a: 0.3 + m * 0.5 + rand() * 0.15,
         spd: 0.45 + rand() * 1.4,
         ph: rand() * Math.PI * 2,
         c: palette[Math.floor(rand() * palette.length)],
@@ -267,12 +269,13 @@
       });
     }
 
-    var W = 1, H = 1, dpr = 1, targetDensity = 0.42, density = 0.42, allowMeteor = false;
+    var W = 1, H = 1, dpr = 1, fin = 1, targetDensity = 0.42, density = 0.42, allowMeteor = false;
     var meteor = null, nextMeteorAt = performance.now() + 5200;
     var raf = 0, hidden = false;
 
     function resize() {
-      dpr = Math.min(G.devicePixelRatio || 1, 2);
+      dpr = Math.min(G.devicePixelRatio || 1, 3.2);
+      fin = Math.sqrt(Math.min(3.2, Math.max(1, G.devicePixelRatio || 1))); // på en tett skjerm er prikkene mindre og klarere; på en skjerm med tetthet 1 er det ingen forskjell
       W = Math.max(1, G.innerWidth);
       H = Math.max(1, G.innerHeight);
       canvas.width = Math.round(W * dpr);
@@ -301,16 +304,16 @@
       for (var i = 0; i < stars.length; i++) {
         var s = stars[i];
         var tw = reduced ? 0.85 : (0.62 + 0.38 * Math.sin(t * s.spd + s.ph));
-        var alpha = s.a * tw * density;
+        var r = s.r / fin, alpha = Math.min(1, s.a * tw * density * fin);
         var sy = s.y * H - scrollFrac * 34 * s.depth;
         if (sy < -4 || sy > H + 4) continue;
-        var room = ground.at(s.x * W) - GAP - s.r - sy;
+        var room = ground.at(s.x * W) - GAP - r - sy;
         if (room <= 0) continue;
         if (room < band) alpha *= room / band;
         if (alpha < 0.025) continue;
         ctx.fillStyle = 'rgba(' + s.c + ',' + alpha.toFixed(3) + ')';
         ctx.beginPath();
-        ctx.arc(s.x * W, sy, s.r, 0, 6.2832);
+        ctx.arc(s.x * W, sy, r, 0, 6.2832);
         ctx.fill();
       }
 

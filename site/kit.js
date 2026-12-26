@@ -15,7 +15,9 @@
     dprCap: q.has('skarp') ? Math.max(1, parseFloat(q.get('skarp')) || 2) : 0,
     /** ?hold keeps what plays by itself at its first frame (for the captures and the tests), also the cube's slow sway: it stands in its rest pose until it is turned. */
     hold: q.has('hold'),
-    q: q
+    q: q,
+    /** The highest pixel ratio a cube is drawn at with a GPU: a Galaxy S23 shows the page at 1080 / 338 = 3.2, and with 2 the edges of the cube were jagged (26.12.2026). A phone too slow for it gets 2 for the rest of the visit (Cube.prototype.pace). */
+    dprMax: 3.2
   };
 
   // ---------- loading ----------
@@ -199,9 +201,21 @@
    */
   var SOFT_S = 200;
   function softDpr(S) { return Math.min(2, Math.max(1, SOFT_S / Math.max(1, S))); }
+  /**
+   * Vernet for trege telefoner: bildene telles i bolker på 30, og den første bolken (lasting og oppstart) teller ikke. Er snittet i en senere bolk over 22 ms, tegnes
+   * alle kubene med 2 resten av besøket, og aldri høyere igjen, så skarpheten ikke hopper fram og tilbake. fms over brukes ikke her: den hopper over bilder på 40 ms og mer.
+   */
+  Cube.prototype.pace = function (gap) {
+    if (this.reduced || kit.dprMax <= 2 || !(gap > 2.5)) return;
+    this.paceN = (this.paceN || 0) + 1; this.paceMs = (this.paceMs || 0) + Math.min(gap, 40);
+    if (this.paceN % 30) return;
+    if (this.paceN > 30 && this.paceMs / 30 > 22) kit.dprMax = 2;
+    this.paceMs = 0;
+  };
   Cube.prototype.frame = function (now) {
     this.raf = 0;
     var gap = this.last ? now - this.last : 0; if (gap > 2.5 && gap < 40) this.fms = this.fms ? this.fms * 0.9 + gap * 0.1 : gap;
+    this.pace(gap);
     var dt = Math.min(0.05, Math.max(0, (now - (this.last || now)) / 1000)); this.last = now;
     var L = this.layFn ? this.measure() : (this.lay || this.measure()); if (!L || !(L.S > 1)) return;
     if (this.auto) this.autoStep(now);
@@ -227,7 +241,7 @@
     if (this.pitchBias) scene.pitch += this.pitchBias;
     scene.look = this.look;
     if (this.cele === null && this.turn && this.beat === 'hero') scene.cubeTurn = this.turn;
-    var dpr = Math.min(G.devicePixelRatio || 1, kit.dprCap || (this.R.software ? softDpr(L.S) : 2), kit.dprCap || (L.W > 900 ? 1.5 : 2));
+    var dpr = Math.min(G.devicePixelRatio || 1, kit.dprCap || (this.R.software ? softDpr(L.S) : kit.dprMax), kit.dprCap || (L.W > 900 ? 1.5 : 3.2));
     this.R.draw({ W: L.W, H: L.H, dpr: dpr, cubes: [{ scene: scene, cx: L.cx, cy: L.cy, S: L.S }] });
     this.drawn = { scene: scene, lay: L };
     if (!this.live) { this.live = true; this.box.classList.add('live'); }
